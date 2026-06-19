@@ -46,13 +46,11 @@ pub enum MessageType {
     PollResult = 46,
 }
 
-/// <https://discord.com/developers/docs/resources/message#message-object-message-structure>
+/// <https://docs.discord.com/developers/topics/rpc#notification_create>
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Message {
     /// snowflake - id of the message
     pub id: String,
-    /// snowflake - id of the channel the message was sent in
-    pub channel_id: String,
     /// user object - the author of this message (not guaranteed to be a valid user, see below)
     pub author: User,
     /// string - contents of the message
