@@ -62,7 +62,8 @@ pub struct Message {
     /// boolean - whether this was a TTS message
     pub tts: bool,
     /// boolean - whether this message mentions everyone
-    pub mention_everyone: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mention_everyone: Option<bool>,
     /// integer - type of message
     #[serde(rename = "type")]
     pub message_type: MessageType,
