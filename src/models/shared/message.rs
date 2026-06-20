@@ -75,9 +75,6 @@ pub struct Message {
 pub struct NotificationMessage {
     /// snowflake - id of the message
     pub id: String,
-    /// snowflake - id of the channel the message was sent in
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub channel_id: Option<String>,
     /// user object - the author of this message (not guaranteed to be a valid user, see below)
     pub author: User,
     /// string - contents of the message
