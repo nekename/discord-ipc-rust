@@ -31,6 +31,9 @@ pub enum ChannelType {
     GuildForum = 15,
     /// Channel that can only contain threads, similar to GUILD_FORUM channels
     GuildMedia = 16,
+    /// a channel type not yet known to this library
+    #[serde(other)]
+    Unknown = u32::MAX,
 }
 
 /// <https://discord.com/developers/docs/resources/channel#channel-object-channel-structure>
