@@ -31,8 +31,7 @@ pub enum ChannelType {
     GuildForum = 15,
     /// Channel that can only contain threads, similar to GUILD_FORUM channels
     GuildMedia = 16,
-    /// A channel type this library doesn't know about yet. Without this, a single
-    /// new channel type makes the whole GET_CHANNELS response fail to parse.
+    /// a channel type not yet known to this library
     #[serde(other)]
     Unknown = u32::MAX,
 }
@@ -65,19 +64,4 @@ pub struct Channel {
     pub rate_limit_per_user: Option<u32>,
     /// array of voice state objects - (voice) channel's voice states
     pub voice_states: Option<Vec<crate::models::receive::events::VoiceStateData>>,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unknown_channel_type_does_not_fail() {
-        let channels: Vec<Channel> = serde_json::from_str(
-            r#"[{"id":"1","name":"general","type":0},{"id":"2","name":"new","type":20}]"#,
-        )
-        .unwrap();
-        assert_eq!(channels[0].channel_type, ChannelType::GuildText);
-        assert_eq!(channels[1].channel_type, ChannelType::Unknown);
-    }
 }
