@@ -44,9 +44,24 @@ impl DiscordIpcSocket {
             None => return Result::Err(DiscordRPCError::PipeNotFound),
         };
 
-        if let Ok(client) = ClientOptions::new().open(path) {
-            let (read_half, write_half) = tokio::io::split(client);
-            return Ok((read_half, write_half));
+        // Discord keeps one pipe instance waiting for a client and opens the next one only after
+        // that instance is taken. Probing the path in get_pipe_path() takes it, so the open below
+        // can find every instance busy until Discord catches up: retry instead of giving up.
+        const ERROR_PIPE_BUSY: i32 = 231;
+        const RETRY_DELAY: std::time::Duration = std::time::Duration::from_millis(50);
+        const MAX_ATTEMPTS: u32 = 40;
+
+        for _ in 0..MAX_ATTEMPTS {
+            match ClientOptions::new().open(&path) {
+                Ok(client) => {
+                    let (read_half, write_half) = tokio::io::split(client);
+                    return Ok((read_half, write_half));
+                }
+                Err(error) if error.raw_os_error() == Some(ERROR_PIPE_BUSY) => {
+                    tokio::time::sleep(RETRY_DELAY).await;
+                }
+                Err(_) => break,
+            }
         }
 
         Err(DiscordRPCError::CouldNotConnect)
